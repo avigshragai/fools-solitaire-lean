@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "Please cite this release and consult the README for the AI contribution statement."
+title: "A paired inequality for Fool's Solitaire"
+type: software
+authors:
+  - name: "@avigshragai"
+    website: "https://github.com/avigshragai"
+version: "1.0.0"
+repository-code: "https://github.com/avigshragai/fools-solitaire-lean"
+url: "https://github.com/avigshragai/fools-solitaire-lean/releases/tag/v1.0.0"

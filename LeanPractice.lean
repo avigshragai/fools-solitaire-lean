@@ -1,0 +1,1 @@
+import LeanPractice.FoolsSolitaire.Results.Scope

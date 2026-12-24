@@ -1,0 +1,71 @@
+def FoolsSolitaire.Connected.{u_1} : {V : Type u_1} → SimpleGraph V → Finset V → Prop :=
+fun {V} G S => S.Nonempty ∧ ∀ A ⊆ S, A.Nonempty → A ≠ S → ∃ u ∈ A, ∃ v ∈ S, v ∉ A ∧ G.Adj u v
+def FoolsSolitaire.Independent.{u_1} : {V : Type u_1} → SimpleGraph V → Finset V → Finset V → Prop :=
+fun {V} G S I => I ⊆ S ∧ ∀ u ∈ I, ∀ v ∈ I, ¬G.Adj u v
+def FoolsSolitaire.Legal.{u_1} : {V : Type u_1} → SimpleGraph V → Finset V → Finset V → V → V → V → Prop :=
+fun {V} G S H p q r =>
+  WellFormed S H ∧ p ∈ S ∧ q ∈ S ∧ r ∈ S ∧ p ≠ q ∧ p ≠ r ∧ q ≠ r ∧ G.Adj p q ∧ G.Adj q r ∧ p ∉ H ∧ q ∉ H ∧ r ∈ H
+def FoolsSolitaire.jump.{u_1} : {V : Type u_1} → [DecidableEq V] → Finset V → V → V → V → Finset V :=
+fun {V} [DecidableEq V] H p q r => insert p (insert q (H.erase r))
+def FoolsSolitaire.Step.{u_1} : {V : Type u_1} →
+  [DecidableEq V] → SimpleGraph V → Finset V → Finset V → Finset V → Prop :=
+fun {V} [DecidableEq V] G S H K => ∃ p q r, Legal G S H p q r ∧ K = jump H p q r
+inductive FoolsSolitaire.Reach.{u_1} : {V : Type u_1} →
+  [DecidableEq V] → SimpleGraph V → Finset V → Finset V → Finset V → Prop
+number of parameters: 5
+constructors:
+FoolsSolitaire.Reach.refl : ∀ {V : Type u_1} [inst : DecidableEq V] {G : SimpleGraph V} {S H : Finset V},
+  WellFormed S H → Reach G S H H
+FoolsSolitaire.Reach.tail : ∀ {V : Type u_1} [inst : DecidableEq V] {G : SimpleGraph V} {S H K L : Finset V},
+  Reach G S H K → Step G S K L → Reach G S H L
+def FoolsSolitaire.Terminal.{u_1} : {V : Type u_1} → SimpleGraph V → Finset V → Finset V → Prop :=
+fun {V} G S H => WellFormed S H ∧ ∀ (p q r : V), ¬Legal G S H p q r
+def FoolsSolitaire.Finish.{u_1} : {V : Type u_1} →
+  [DecidableEq V] → SimpleGraph V → Finset V → Finset V → Finset V → Prop :=
+fun {V} [DecidableEq V] G S H K => Reach G S H K ∧ Terminal G S K
+def FoolsSolitaire.alpha.{u_1} : {V : Type u_1} → SimpleGraph V → Finset V → ℕ :=
+fun {V} G S => maxCount S.card fun n => ∃ I, Independent G S I ∧ I.card = n
+def FoolsSolitaire.f.{u_1} : {V : Type u_1} → [DecidableEq V] → SimpleGraph V → Finset V → Finset V → ℕ :=
+fun {V} [DecidableEq V] G S H => maxCount S.card fun n => ∃ K, Finish G S H K ∧ (pegs S K).card = n
+def FoolsSolitaire.F.{u_1} : {V : Type u_1} → [DecidableEq V] → SimpleGraph V → Finset V → ℕ :=
+fun {V} [DecidableEq V] G S => maxCount S.card fun n => ∃ x ∈ S, f G S {x} = n
+def FoolsSolitaire.P.{u_1} : {V : Type u_1} → [DecidableEq V] → SimpleGraph V → Finset V → V → V → Prop :=
+fun {V} [DecidableEq V] G S x y => x ∈ S ∧ y ∈ S ∧ x ≠ y ∧ alpha G S ≤ f G S {x} + f G S {x, y}
+FoolsSolitaire.paired_scores.{u_1} {V : Type u_1} [DecidableEq V] {G : SimpleGraph V} (S : Finset V)
+  (conn : Connected G S) (size : 2 ≤ S.card) (x : V) (hx : x ∈ S) (y : V) (hy : y ∈ S) (ne : x ≠ y) :
+  alpha G S ≤ f G S {x} + f G S {x, y}
+'FoolsSolitaire.paired_scores' depends on axioms: [propext, Classical.choice, Quot.sound]
+FoolsSolitaire.fools_solitaire_bound.{u_1} {V : Type u_1} [DecidableEq V] {G : SimpleGraph V} (S : Finset V)
+  (conn : Connected G S) (size : 2 ≤ S.card) : alpha G S ≤ 2 * F G S
+'FoolsSolitaire.fools_solitaire_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+FoolsSolitaire.fools_solitaire_ceiling.{u_1} {V : Type u_1} [DecidableEq V] {G : SimpleGraph V} (S : Finset V)
+  (conn : Connected G S) (size : 2 ≤ S.card) : (alpha G S + 1) / 2 ≤ F G S
+'FoolsSolitaire.fools_solitaire_ceiling' depends on axioms: [propext, Classical.choice, Quot.sound]
+FoolsSolitaire.paired_witnesses.{u_1} {V : Type u_1} [DecidableEq V] {G : SimpleGraph V} (S : Finset V)
+  (conn : Connected G S) (size : 2 ≤ S.card) (x : V) (hx : x ∈ S) (y : V) (hy : y ∈ S) (ne : x ≠ y) :
+  ∃ K L,
+    Reach G S {x} K ∧
+      Terminal G S K ∧
+        Reach G S {x, y} L ∧ Terminal G S L ∧ ∀ (I : Finset V), Independent G S I → I.card ≤ (S \ K).card + (S \ L).card
+'FoolsSolitaire.paired_witnesses' depends on axioms: [propext, Classical.choice, Quot.sound]
+FoolsSolitaire.solitaire_witness.{u_1} {V : Type u_1} [DecidableEq V] {G : SimpleGraph V} (S : Finset V)
+  (size : 2 ≤ S.card) :
+  ∃ x ∈ S, ∃ K, Reach G S {x} K ∧ Terminal G S K ∧ ∀ (I : Finset V), Independent G S I → I.card ≤ 2 * (S \ K).card
+'FoolsSolitaire.solitaire_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+FoolsSolitaire.fools_solitaire_general.{u_1} {V : Type u_1} [DecidableEq V] {G : SimpleGraph V} (S : Finset V)
+  (size : 2 ≤ S.card) : alpha G S ≤ 2 * F G S
+'FoolsSolitaire.fools_solitaire_general' depends on axioms: [propext, Classical.choice, Quot.sound]
+FoolsSolitaire.fools_solitaire_general_ceiling.{u_1} {V : Type u_1} [DecidableEq V] {G : SimpleGraph V} (S : Finset V)
+  (size : 2 ≤ S.card) : (alpha G S + 1) / 2 ≤ F G S
+'FoolsSolitaire.fools_solitaire_general_ceiling' depends on axioms: [propext, Classical.choice, Quot.sound]
+FoolsSolitaire.fourCycle_adj (i j : Fin 4) : fourCycle.Adj i j ↔ ↑i % 2 ≠ ↑j % 2
+'FoolsSolitaire.fourCycle_adj' depends on axioms: [propext, Classical.choice, Quot.sound]
+FoolsSolitaire.fourCycle_one (i : Fin 4) : f fourCycle fourBoard {i} = 1
+'FoolsSolitaire.fourCycle_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+FoolsSolitaire.fourCycle_sharp :
+  Connected fourCycle fourBoard ∧ alpha fourCycle fourBoard = 2 ∧ F fourCycle fourBoard = 1
+'FoolsSolitaire.fourCycle_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+FoolsSolitaire.isolated_pair_failure : ¬P ⊥ {0, 1} 0 1
+'FoolsSolitaire.isolated_pair_failure' depends on axioms: [propext, Classical.choice, Quot.sound]
+FoolsSolitaire.singleton_failure : ¬alpha ⊥ {0} ≤ 2 * F ⊥ {0}
+'FoolsSolitaire.singleton_failure' depends on axioms: [propext, Classical.choice, Quot.sound]
